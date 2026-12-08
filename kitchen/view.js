@@ -8,6 +8,7 @@ const views = {
   side: new THREE.Vector3(-.74, .19, -.70),
   rear: new THREE.Vector3(.86, .48, -.72),
   tread: new THREE.Vector3(.35, .68, -.65),
+  bucket: new THREE.Vector3(-.21, .53, .83),
 };
 async function start() {
   const canvas = $('#canvas');
@@ -60,15 +61,18 @@ async function start() {
   const bounds = new THREE.Box3().setFromObject(car);
   const centre = bounds.getCenter(new THREE.Vector3());
   const box = bounds.getSize(new THREE.Vector3());
-  // B-side aperture cluster, in exported GLB coordinates.
-  const treadTarget = new THREE.Vector3(.188, .114, -.019);
+  // Measured feature centres in exported GLB coordinates.
+  const closeups = {
+    tread: { target: new THREE.Vector3(.188, .114, -.019), distance: .205 },
+    bucket: { target: new THREE.Vector3(.260, .083, .371), distance: .325 },
+  };
   let current = 'front';
   function selectView(name) {
     current = name;
-    const close = name === 'tread';
-    orbit.target.copy(close ? treadTarget : centre);
+    const close = closeups[name];
+    orbit.target.copy(close?.target ?? centre);
     const aspect = stage.clientWidth / Math.max(stage.clientHeight,1);
-    const distance = close ? .205 * Math.max(1,1.05/aspect)
+    const distance = close ? close.distance * Math.max(1,1.05/aspect)
       : Math.max(box.x,box.z) * (aspect<1.3 ? 2.65 : 2.25);
     camera.position.copy(orbit.target).addScaledVector(views[name].clone().normalize(), distance);
     orbit.update();

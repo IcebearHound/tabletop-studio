@@ -42,7 +42,12 @@ try {
     const tread = page.getByRole('button',{name:'履带近景', exact:true});
     await tread.click();
     assert.equal(await tread.getAttribute('aria-pressed'),'true');
-    assert.ok(!rear.equals(await canvas.screenshot({path:join(root,'qa',remote?'kitchen-live-tread.png':'kitchen-local-tread.png')})));
+    const treadFrame = await canvas.screenshot({path:join(root,'qa',remote?'kitchen-live-tread.png':'kitchen-local-tread.png')});
+    assert.ok(!rear.equals(treadFrame));
+    const bucket = page.getByRole('button',{name:'铲斗近景', exact:true});
+    await bucket.click();
+    assert.equal(await bucket.getAttribute('aria-pressed'),'true');
+    assert.ok(!treadFrame.equals(await canvas.screenshot({path:join(root,'qa',remote?'kitchen-live-bucket.png':'kitchen-local-bucket.png')})));
     await page.getByRole('button',{name:'线框'}).click();
     assert.match(await page.locator('#mode-label').textContent(),/线框/);
     await page.getByRole('button',{name:'显示桌面'}).click();
@@ -66,7 +71,11 @@ try {
     await tread.click();
     assert.equal(await tread.getAttribute('aria-pressed'),'true');
     await page.screenshot({path:join(root,'qa',remote?'kitchen-live-tread-mobile.png':'kitchen-local-tread-mobile.png')});
+    await bucket.click();
+    assert.equal(await bucket.getAttribute('aria-pressed'),'true');
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
+    await page.screenshot({path:join(root,'qa',remote?'kitchen-live-bucket-mobile.png':'kitchen-local-bucket-mobile.png')});
     assert.deepEqual(errors,[]);
-    console.log('Loaded Kitchen, checked the rear and tread close-up, toggled wireframe and table, and downloaded texture-free GLB.');
+    console.log('Loaded Kitchen, checked tread and bucket close-ups, toggled wireframe and table, and downloaded texture-free GLB.');
   } finally {await browser.close();}
 } finally {await new Promise(ok=>server?server.close(ok):ok());}
