@@ -33,13 +33,13 @@
 </div>
 </section>
 <dl class="measures" aria-label="实验数值">
-<div><dt>物体网格三角面</dt><dd id="triangles">332,062</dd></div>
+<div><dt>物体网格三角面</dt><dd id="triangles">403,232</dd></div>
 <div><dt>开发视角外轮廓 IoU</dt><dd>96.12<span>%</span></dd></div>
 <div><dt>开发视角边界 F1 · 3 px</dt><dd>73.11<span>%</span></dd></div>
 </dl>
 <section class="notes" aria-labelledby="notes-title">
 <div><p class="eyebrow">重建与验证</p><h2 id="notes-title">看网格形状，而不是照片纹理</h2></div>
-<div><p>以 <a href="https://jonbarron.info/mipnerf360/">Mip-NeRF 360</a> 的 Kitchen 多视角 RGB 拟合场景专用 2DGS，再由训练相机的渲染深度提取网格。用训练照片重建铲齿和驾驶舱，并按实拍校正两侧履带外缘与轮端弧线。选择「履带近景」可查看 B 侧上履带中段的八处浅开口；开口保留下层几何，没有贯穿车身。「铲斗近景」可查看按实拍重建的薄侧壁、两处安装通孔和内壁十二枚圆环。本版结合训练实拍的多视几何与 Apple Depth Pro 2，只校正底板圆环之间的几何。网格回读未检出自相交或穿桌。</p>
+<div><p>以 <a href="https://jonbarron.info/mipnerf360/">Mip-NeRF 360</a> 的 Kitchen 多视角 RGB 拟合场景专用 2DGS，再由训练相机的渲染深度提取网格。用训练照片重建铲齿和驾驶舱，并按实拍校正两侧履带外缘与轮端弧线。选择「履带近景」可查看 B 侧上履带中段的八处浅开口；开口保留下层几何，没有贯穿车身。「铲斗近景」可查看按实拍重建的薄侧壁、两处安装通孔和内壁十二枚圆环。本版保留 Apple Depth Pro 2 对环间底板的校正，按多视实拍的截面量测重建底板中央 21 个凸环；在灰模下也可直接看到圆环轮廓。网格回读未检出自相交或穿桌。</p>
 <p>指标来自 4 个开发机位；边界 F1 未达到 82% 的验收目标，履带内侧仍缺细节。此页只发布无贴图几何，不含原始照片、训练数据或权重。</p></div>
 </section>
 </main>
