@@ -2,6 +2,8 @@
 
 一个多视角照片到 3D 桌面的课程项目展示页。切换 HILO 06 / HILO 28，旋转或俯视场景、切换灰模，再拖动分界线对照同机位的实拍与重建。网页上的「下载 GLB」导出当前场景。
 
+[在线打开交互展台 · GitHub Pages](https://icebearhound.github.io/tabletop-studio/)
+
 ![交互展台截图](preview.png)
 
 ## 打开或修改
