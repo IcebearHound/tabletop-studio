@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0e18">
+<meta name="description" content="从多视角 RGB 照片生成可编辑 3D 桌面。交互浏览 HILO 06 与 HILO 28，比较留出实拍和同机位模型。">
+<title>桌面成形 · 多视角重建实验室</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="assets/catalog.js"></script>
+<script defer src="assets/exhibit.js"></script>
+</head>
+<body>
+<header class="top"><div class="shell top-row">
+  <a class="brand" href="#home">
+    <svg viewBox="0 0 38 38" width="38" height="38" aria-hidden="true"><path d="m19 4 13 7.5v15L19 34 6 26.5v-15L19 4Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="m6 11.5 13 7.6 13-7.6M19 19.1V34m-6.4-18.3 13-7.5" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="19" cy="19.1" r="2.5" fill="currentColor"/></svg>
+    <span>桌面成形<small>TABLETOP STUDIO</small></span>
+  </a>
+  <nav aria-label="页面导航"><a href="#stage">交互展台</a><a href="#compare">实拍对照</a><a href="#method">方法与验证</a></nav>
+  <button class="download" id="download" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 13h6m-6 4h6"/></svg><span>下载 GLB</span></button>
+</div></header>
+<main id="home">
+<div class="shell">
+<section class="hero" aria-labelledby="hero-title">
+  <div class="intro">
+    <div class="eyebrow"><i></i> 计算机图形学 <span></span> 课程项目</div>
+    <h1 id="hero-title">照片入场，<br><em>桌面成形。</em></h1>
+    <p>把同一张桌子的多角度照片，变成可旋转、可编辑的 3D 场景。每件物体都是独立网格，而不是粘在画面上的图层。</p>
+    <div class="intro-actions"><a class="primary" href="#stage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm-8 4.5 8 4.5 8-4.5M12 12v9"/></svg>探索场景</a><a class="secondary" href="#compare">对照实拍</a></div>
+    <div class="input-line"><span>RGB PHOTOS</span><b></b><span>3D SCENE</span></div>
+  </div>
+  <section class="stage" id="stage" aria-label="实时 3D 展台">
+    <div class="viewport" id="viewport">
+      <div class="reticle" aria-hidden="true"><span></span><span></span><span></span></div>
+      <img id="poster" class="poster" src="assets/hilo06-poster.webp" alt="">
+      <canvas id="canvas" tabindex="0" aria-label="桌面 3D 模型；拖动旋转，滚动缩放"></canvas>
+      <div class="stage-head">
+        <div><span class="live" id="live"><i></i> 实时展台</span><div class="stage-title" id="stage-title">HILO 06</div></div>
+        <span class="axis" aria-hidden="true"><svg viewBox="0 0 54 48"><path d="M26 28 46 40M26 28 8 39M26 28V5"/><circle cx="26" cy="28" r="2"/><text x="45" y="46">X</text><text x="23" y="9">Y</text><text x="1" y="46">Z</text></svg></span>
+      </div>
+      <div class="stage-foot"><span id="render-status" role="status">正在载入展件…</span><span class="gesture">拖动旋转 · 滚动或双指缩放</span></div>
+    </div>
+    <div class="toolbar">
+      <div class="case-tabs" role="group" aria-label="选择桌面场景">
+        <button class="case" data-case="hilo06" aria-pressed="true"><span>06</span> 白瓷与木纹</button>
+        <button class="case" data-case="hilo28" aria-pressed="false"><span>28</span> 细件与圆杯</button>
+      </div>
+      <div class="views" role="group" aria-label="模型显示方式">
+        <button id="clay" aria-pressed="false" disabled title="关闭照片纹理，观察纯几何"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18V3Zm0 0a9 9 0 0 1 0 18"/></svg>灰模</button>
+        <button id="topview" aria-pressed="false" disabled title="切换俯视角"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8v6H8z"/></svg>俯视</button>
+        <button id="reset" disabled title="恢复默认视角"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 1 2.4 5.7M4 5v7h7"/></svg>复位</button>
+      </div>
+    </div>
+  </section>
+</section>
+<section class="scoreline" aria-label="当前场景评估">
+  <div><strong id="metric-f">87.98<span>%</span></strong><span>全表面 F@10 mm</span></div>
+  <div><strong id="metric-iou">86.75<span>%</span></strong><span>留出视角轮廓 IoU</span></div>
+  <div><strong id="metric-count">10<span>/10</span></strong><span>轮廓达标物体</span></div>
+  <div class="measure-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 12a7 7 0 1 0 14 0 7 7 0 1 0-14 0Zm4 0 2 2 4-4"/></svg><div><b><span id="held">16</span> 个留出视角</b><span>不进入重建，只用于检验</span></div></div>
+</section>
+<section class="evidence" id="compare" aria-labelledby="compare-title">
+  <div class="section-top"><div><div class="eyebrow">PHOTO / RECONSTRUCTION</div><h2 id="compare-title">同一机位，两种视图</h2></div><p>拖动分界线，直接对照实拍与重建。背景中的采集设备不属于生成场景。</p></div>
+  <div class="compare-grid">
+    <figure class="compare-frame"><div class="split" id="split" style="--cut:50%">
+      <img id="render-photo" src="assets/hilo06-render.webp" alt="同机位渲染的三维桌面" loading="lazy">
+      <img class="truth" id="real-photo" src="assets/hilo06-photo.webp" alt="留出机位实拍桌面" loading="lazy">
+      <span class="legend left" aria-hidden="true">留出实拍</span><span class="legend right" aria-hidden="true">模型渲染</span>
+      <span class="wipe" aria-hidden="true"><span><svg viewBox="0 0 22 20"><path d="m7 5-5 5 5 5m8-10 5 5-5 5"/></svg></span></span>
+      <input aria-label="实拍与重建分界位置" id="reveal" type="range" min="0" max="100" value="50">
+    </div><figcaption><span id="compare-label">HILO 06 · 留出机位</span><span>同一参考相机 · 同一像素坐标</span></figcaption></figure>
+    <aside class="detail">
+      <div class="eyebrow">DETAIL / <span id="detail-scene">HILO 06</span></div>
+      <h3 id="detail-title">杯腔与杯把，不再糊成一团</h3>
+      <p id="detail-copy">多张原图约束杯口和把手的开孔；两套 RGB 深度预测排除过浅的内腔。</p>
+      <div class="detail-image"><img id="detail-img" src="assets/hilo06-detail.webp" alt="杯子局部灰模，与留出照片同机位" loading="lazy"><span id="detail-label">杯口 / 把手通孔</span></div>
+      <dl><div><dt id="gain-label">可见内腔深度误差</dt><dd id="gain">33.79 → 9.21 mm</dd></div></dl>
+    </aside>
+  </div>
+</section>
+<section class="method" id="method" aria-labelledby="method-title">
+  <div class="section-top"><div><div class="eyebrow">THE PIPELINE</div><h2 id="method-title">从照片到独立网格</h2></div><p>训练模型提供深度与形状线索；多视角证据决定要不要改动已有几何。</p></div>
+  <ol class="pipeline">
+    <li><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="13" width="36" height="26" rx="3"/><path d="M16 13l3-5h10l3 5"/><circle cx="24" cy="26" r="7"/></svg><div><h3>注册原始照片</h3><p>用重叠视角估计相机位置，把同一件物体对齐到桌面坐标。</p></div></li>
+    <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="m24 7 16 9-16 9-16-9 16-9Zm-16 17 16 9 16-9M8 32l16 9 16-9"/></svg><div><h3>融合深度与轮廓</h3><p>结合多视角深度、实例掩膜和 Apple Depth Pro 2 的局部起伏，恢复边缘与内腔。</p></div></li>
+    <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="m24 5 16 9v20l-16 9-16-9V14l16-9Zm-16 9 16 10 16-10M24 24v19m-8-24 16-9"/></svg><div><h3>生成网格与贴图</h3><p>检查物体的落桌与摆放，用照片烘焙纹理，并导出单件可编辑的 GLB。</p></div></li>
+  </ol>
+  <div class="metric-notes"><p><b>F@10 mm</b> 比较网格与扫描表面在 10 mm 范围内的双向匹配。<b>轮廓 IoU</b> 比较渲染与留出视角中物体的像素重叠；单件 IoU ≥ 0.50 计为达标。</p><p>这里的成绩是展示场景的开发复测，不代表任意新桌面的泛化成绩。</p></div>
+</section>
+</div>
+</main>
+<footer class="footer"><div class="shell"><span>桌面成形 <b>TABLETOP STUDIO</b></span><span>实拍与重建纹理来自 <a href="https://doi.org/10.5281/zenodo.15263380">HILO 数据集</a> · <a href="ATTRIBUTION.md">素材署名</a></span></div></footer>
+</body>
+</html>

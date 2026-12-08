@@ -1,0 +1,16 @@
+{
+  "name": "tabletop-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline tabletop reconstruction exhibit for HILO 06 and HILO 28",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:assets": "node build.mjs --refresh-assets",
+    "test": "node check.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.65.1",
+    "three": "0.187.0"
+  }
+}
