@@ -18,3 +18,5 @@
 展示成绩来自两个场景的留出视角复测。F@10 mm 衡量模型与参考扫描表面在 10 mm 内的双向匹配；轮廓 IoU 衡量物体投影的像素重叠。
 
 实拍与重建贴图来自 Song、Li、Banerjee 和 Banerjee 的 [HILO 数据集](https://doi.org/10.5281/zenodo.15263380)（CC BY 4.0）。见[完整素材署名](ATTRIBUTION.md)。仓库包含展示页源码、两个可旋转展件及实拍对照；训练数据、参考扫描及权重请从各自的来源获取。
+
+[Kitchen 推土机 · 几何展台](https://icebearhound.github.io/tabletop-studio/kitchen/)发布的是独立网格的灰模与无贴图 GLB，和原有 HILO 场景分开展示。Kitchen 预览需 HTTP（可在本目录运行 python -m http.server）。更新公开网格用 kitchen/prepare_geometry.py；更新展台脚本用 node kitchen/build.mjs。

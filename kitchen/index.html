@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d1420">
+<meta name="description" content="在浏览器中旋转查看 Kitchen 推土机和桌面的可编辑三维几何。">
+<title>Kitchen 推土机 · 桌面成形</title>
+<link rel="stylesheet" href="view.css">
+<script defer src="viewer.js"></script>
+</head>
+<body>
+<header class="shell top"><a class="brand" href="../">桌面成形 <span>TABLETOP STUDIO</span></a><span class="project">计算机图形学 / KITCHEN</span></header>
+<main class="shell">
+<section class="opening">
+<div><p class="eyebrow">01 / 交互几何展台</p><h1>推土机与桌面<span>同一个场景，两件可编辑网格</span></h1></div>
+<a class="download" href="Kitchen-Geometry.glb" download>下载几何 GLB <span aria-hidden="true">↓</span></a>
+</section>
+<section class="studio" aria-label="Kitchen 交互展台">
+<div id="stage" class="stage">
+<canvas id="canvas" aria-label="推土机和桌面的三维几何，拖动旋转，滚动或双指缩放"></canvas>
+<div class="stage-label"><span class="dot"></span><span id="mode-label">灰模 · 实时预览</span></div>
+<p id="status" role="status">正在加载几何…</p>
+</div>
+<div class="toolbar">
+<div class="group" role="group" aria-label="模型机位">
+<button data-view="front" aria-pressed="true" disabled>前斜</button><button data-view="side" aria-pressed="false" disabled>侧面</button><button data-view="rear" aria-pressed="false" disabled>车尾</button>
+</div>
+<div class="group" role="group" aria-label="几何显示">
+<button id="wire" aria-pressed="false" disabled>线框</button><button id="table" aria-pressed="true" disabled>显示桌面</button>
+</div>
+<span class="hint">拖动旋转 · 滚动或双指缩放</span>
+</div>
+</section>
+<dl class="measures" aria-label="实验数值">
+<div><dt>物体网格三角面</dt><dd id="triangles">246,894</dd></div>
+<div><dt>开发视角外轮廓 IoU</dt><dd>95.97<span>%</span></dd></div>
+<div><dt>开发视角边界 F1 · 3 px</dt><dd>71.28<span>%</span></dd></div>
+</dl>
+<section class="notes" aria-labelledby="notes-title">
+<div><p class="eyebrow">重建与验证</p><h2 id="notes-title">看网格形状，而不是照片纹理</h2></div>
+<div><p>以 <a href="https://jonbarron.info/mipnerf360/">Mip-NeRF 360</a> 的 Kitchen 多视角 RGB 拟合场景专用 2DGS，再由训练相机的渲染深度提取网格。轮毂与黄色横梁用多视角立体证据局部修整。</p>
+<p>指标来自 4 个开发机位；边界 F1 未达到 82% 的验收目标，履带内侧仍缺细节。此页只发布无贴图几何，不含原始照片、训练数据或权重。</p></div>
+</section>
+</main>
+<footer class="shell bottom"><a href="../">返回主展台</a><a href="../ATTRIBUTION.md">素材来源</a></footer>
+</body>
+</html>

@@ -1,3 +1,6 @@
 * text=auto eol=lf
 assets/*-model.js -text -diff linguist-generated
 assets/exhibit.js -diff linguist-generated
+
+kitchen/viewer.js -diff linguist-generated
+kitchen/*.glb -text -diff
