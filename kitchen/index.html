@@ -14,7 +14,10 @@
 <main class="shell">
 <section class="opening">
 <div><p class="eyebrow">01 / 交互几何展台</p><h1>推土机与桌面<span>同一个场景，两件可编辑网格</span></h1></div>
-<a class="download" href="Kitchen-Geometry.glb" download>下载几何 GLB <span aria-hidden="true">↓</span></a>
+<div class="opening-actions">
+<a class="download" href="local-color.html">打开本机彩色版</a>
+<a class="download geometry-link" href="Kitchen-Geometry.glb" download>下载几何 GLB <span aria-hidden="true">↓</span></a>
+</div>
 </section>
 <section class="studio" aria-label="Kitchen 交互展台">
 <div id="stage" class="stage">
@@ -39,7 +42,7 @@
 </dl>
 <section class="notes" aria-labelledby="notes-title">
 <div><p class="eyebrow">重建与验证</p><h2 id="notes-title">看网格形状，而不是照片纹理</h2></div>
-<div><p>用 <a href="https://jonbarron.info/mipnerf360/">Mip-NeRF 360</a> 的 Kitchen 实拍训练场景专用 2DGS，再从训练视角深度提取网格。桌面和车体是两个独立节点。原始照片、贴图和权重不在公开版中。</p>
+<div><p>用 <a href="https://jonbarron.info/mipnerf360/">Mip-NeRF 360</a> 的 Kitchen 实拍训练场景专用 2DGS，再从训练视角深度提取网格。桌面和车体是两个独立节点。公开版只分发几何；如需展示完整颜色和材质，可打开本机的带贴图 GLB。</p>
 <p><strong>履带：</strong>上带保留有实拍证据的八处浅开口，不贯穿车身。A 侧下带的接地边由 Apple Depth Pro 2、Depth Anything 3 和实拍交叉核对。用多视立体量测校正 B 侧下带的可见外壁。再依据斜视实拍定位十处链节上折角，只调整不影响下部外壁的位置。轮端补回实拍可见的一段上折边。前轮包角再以校准后的双目照片修正外凸链片：在不参加拟合的照片上，修整区域的径向偏差减少 25%；连同周边未改区域复测，偏差减少 13.4%。接地边保持不变。前轮还重建了一处有多机位证据的链片窗壁；四张独立实拍中，网格凹口与实拍所见开口的平均 IoU 为 63.4%。更深的后层与其余缝隙不外推。</p>
 <p><strong>下履带直段：</strong>依据校准多视角的独立复测修整两侧外壁，保留接地带和轮端。</p>
 <p><strong>A 侧后轮：</strong>依据独立的实拍轮廓与多视匹配深度修正外侧包角，保留原接地高度；未改前轮。</p>
