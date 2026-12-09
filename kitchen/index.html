@@ -34,14 +34,14 @@
 </section>
 <dl class="measures" aria-label="实验数值">
 <div><dt>物体网格三角面</dt><dd id="triangles">405,712</dd></div>
-<div><dt>开发视角外轮廓 IoU</dt><dd>96.46<span>%</span></dd></div>
-<div><dt>开发视角边界 F1 · 3 px</dt><dd>74.90<span>%</span></dd></div>
+<div><dt>开发视角外轮廓 IoU</dt><dd>96.47<span>%</span></dd></div>
+<div><dt>开发视角边界 F1 · 3 px</dt><dd>75.09<span>%</span></dd></div>
 </dl>
 <section class="notes" aria-labelledby="notes-title">
 <div><p class="eyebrow">重建与验证</p><h2 id="notes-title">看网格形状，而不是照片纹理</h2></div>
 <div><p>用 <a href="https://jonbarron.info/mipnerf360/">Mip-NeRF 360</a> 的 Kitchen 实拍训练场景专用 2DGS，再从训练视角深度提取网格。桌面和车体是两个独立节点。原始照片、贴图和权重不在公开版中。</p>
 <p><strong>履带：</strong>上带保留有实拍证据的八处浅开口，不贯穿车身。A 侧下带的接地边由 Apple Depth Pro 2、Depth Anything 3 和实拍交叉核对。用多视立体量测校正 B 侧下带的可见外壁。再依据斜视实拍定位十处链节上折角，只调整不影响下部外壁的位置。轮端补回实拍可见的一段上折边。前轮包角再以校准后的双目照片修正外凸链片：在不参加拟合的照片上，修整区域的径向偏差减少 25%；连同周边未改区域复测，偏差减少 13.4%。接地边保持不变。前轮还重建了一处有多机位证据的链片窗壁；四张独立实拍中，网格凹口与实拍所见开口的平均 IoU 为 63.4%。更深的后层与其余缝隙不外推。</p>
-<p><strong>铲斗与车身：</strong>「铲斗近景」可看薄侧壁、两处通孔和底板凸环；「车尾」可看两条履带间修正后的空隙。已按实拍精修六枚铲齿外缘和轮孔孔口。</p>
+<p><strong>铲斗与车身：</strong>「铲斗近景」可看薄侧壁、两处通孔、底板凸环和修整后的上沿。上沿按多视角照片校正，保留实拍能确认的凸点轮廓；「车尾」可看两条履带间修正后的空隙。已按实拍精修六枚铲齿外缘和轮孔孔口。</p>
 <p>上方轮廓指标来自 4 个固定开发机位，边界 F1 未达 82% 的验收目标；网格回读未检出自相交或穿桌。</p></div>
 </section>
 </main>
