@@ -7,20 +7,23 @@ import {fileURLToPath} from 'node:url';
 
 const root = resolve(fileURLToPath(new URL('../', import.meta.url)));
 const formats = {'.js':'text/javascript','.html':'text/html; charset=utf-8','.css':'text/css','.glb':'model/gltf-binary'};
+const projectPath = '/tabletop-studio/';
 const remote = process.argv[2];
 let server;
 try {
   if (!remote) {
     server = createServer(async (req,res)=>{
-      const rel=decodeURIComponent(new URL(req.url,'http://localhost').pathname.slice(1));
-      const file=resolve(root,rel.endsWith('/')?rel+'index.html':rel);
+      const path = decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+      if (!path.startsWith(projectPath)) {res.writeHead(404).end(); return;}
+      const rel = path.slice(projectPath.length);
+      const file=resolve(root,!rel || rel.endsWith('/')?rel+'index.html':rel);
       if (!file.startsWith(root+sep)) {res.writeHead(400).end(); return;}
       try { const bytes=await readFile(file); res.writeHead(200,{'content-type':formats[extname(file)] ?? 'application/octet-stream'}).end(bytes); }
       catch {res.writeHead(404).end();}
     });
     await new Promise((ok)=>server.listen(0,'127.0.0.1',ok));
   }
-  const url=remote || 'http://127.0.0.1:'+server.address().port+'/kitchen/';
+  const url=remote || 'http://127.0.0.1:'+server.address().port+projectPath;
   const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||
     'C:/Program Files/Google/Chrome/Application/chrome.exe',
     args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -30,6 +33,7 @@ try {
     page.on('pageerror',(e)=>errors.push(String(e)));
     const response=await page.goto(url);
     assert.equal(response.status(),200);
+    assert.match(await page.locator('h1').textContent(),/厨房桌上的推土机/);
     await page.locator('body[data-ready="true"]').waitFor();
     await mkdir(join(root,'qa'),{recursive:true});
     await page.screenshot({path:join(root,'qa',remote?'kitchen-live.png':'kitchen-local.png')});
@@ -101,6 +105,10 @@ try {
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
     await page.screenshot({path:join(root,'qa',remote?'kitchen-live-bucket-mobile.png':'kitchen-local-bucket-mobile.png')});
     assert.deepEqual(errors,[]);
-    console.log('Verified PBR, clay, wireframe, close-ups, tabletop, mobile layout, and both GLB downloads.');
+    for (const oldPath of ['kitchen/', 'kitchen/index.html', 'kitchen/local-color.html', 'assets/exhibit.js']) {
+      const removed = await page.request.get(new URL(oldPath, url).href);
+      assert.equal(removed.status(), 404, oldPath);
+    }
+    console.log('Verified the sole homepage, removed routes, PBR, clay, wireframe, close-ups, tabletop, mobile layout, and both GLB downloads.');
   } finally {await browser.close();}
 } finally {await new Promise(ok=>server?server.close(ok):ok());}

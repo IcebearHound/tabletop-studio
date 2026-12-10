@@ -46,7 +46,7 @@ async function start() {
   const clay = new THREE.MeshStandardMaterial({ color:'#b4afa6', roughness:.83, metalness:0 });
   const tabletop = new THREE.MeshStandardMaterial({ color:'#596575', roughness:.94, metalness:0 });
   const wire = new THREE.MeshBasicMaterial({ color:'#d5e2ed', wireframe:true, opacity:.37, transparent:true });
-  const response = await fetch('./Kitchen-Course.glb');
+  const response = await fetch('kitchen/Kitchen-Course.glb');
   if (!response.ok) throw new Error('GLB ' + response.status);
   const { scene: asset } = await new GLTFLoader().parseAsync(await response.arrayBuffer(), '');
   const car = asset.getObjectByName('Bulldozer');

@@ -2,11 +2,10 @@
   "name": "tabletop-studio",
   "version": "1.0.0",
   "private": true,
-  "description": "Offline tabletop reconstruction exhibit for HILO 06 and HILO 28",
+  "description": "Interactive Kitchen bulldozer reconstruction exhibit",
   "scripts": {
-    "build": "node build.mjs",
-    "build:assets": "node build.mjs --refresh-assets",
-    "test": "node check.mjs"
+    "build": "node kitchen/build.mjs",
+    "test": "node kitchen/check.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",
