@@ -19,4 +19,8 @@
 
 实拍与重建贴图来自 Song、Li、Banerjee 和 Banerjee 的 [HILO 数据集](https://doi.org/10.5281/zenodo.15263380)（CC BY 4.0）。见[完整素材署名](ATTRIBUTION.md)。仓库包含展示页源码、两个可旋转展件及实拍对照；训练数据、参考扫描及权重请从各自的来源获取。
 
-[Kitchen 推土机 · 几何展台](https://icebearhound.github.io/tabletop-studio/kitchen/)发布的是独立网格的灰模与无贴图 GLB，和原有 HILO 场景分开展示。Kitchen 预览需 HTTP（可在本目录运行 python -m http.server）。更新公开网格用 kitchen/prepare_geometry.py；更新展台脚本用 node kitchen/build.mjs。
+## Kitchen：推土机材质展台
+
+[在线查看彩色推土机](https://icebearhound.github.io/tabletop-studio/kitchen/)：旋转模型、切换 PBR／灰模／线框，或下载彩色和几何 GLB。**仅作课程作业 · 非商业展示。** 原始照片和原版实拍图集不随站点发布，可在「本机彩色预览」打开随作业交付的原版 GLB。见 [Kitchen 数据集来源与许可](ATTRIBUTION.md#kitchen)。
+
+Kitchen 预览需 HTTP（在本目录运行 `python -m http.server`）。有本地带贴图重建模型时，用 NumPy、Pillow 运行 `python kitchen/prepare_course_materials.py <本地Kitchen.glb> kitchen/Kitchen-Course.glb` 重做公开贴图；几何下载由 `kitchen/prepare_geometry.py` 单独生成。修改展台脚本后运行 `node kitchen/build.mjs`，用 `node kitchen/check.mjs` 验证交互和下载。

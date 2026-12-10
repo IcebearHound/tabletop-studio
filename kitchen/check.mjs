@@ -35,6 +35,16 @@ try {
     await page.screenshot({path:join(root,'qa',remote?'kitchen-live.png':'kitchen-local.png')});
     const canvas=page.locator('canvas');
     const start=await canvas.screenshot();
+    const mode=(name) => page.getByRole('button',{name,exact:true});
+    assert.equal(await mode('彩色 PBR').getAttribute('aria-pressed'),'true');
+    assert.match(await page.locator('.course-notice').textContent(),/仅作课程作业 · 非商业展示/);
+    assert.equal(await page.locator('.finish [rel=license]').getAttribute('href'),
+      'https://creativecommons.org/licenses/by/4.0/');
+    await mode('灰模').click();
+    assert.match(await page.locator('#mode-label').textContent(),/灰模/);
+    assert.ok(!start.equals(await canvas.screenshot()));
+    await mode('彩色 PBR').click();
+    assert.equal(await mode('彩色 PBR').getAttribute('aria-pressed'),'true');
     await page.getByRole('button',{name:'车尾'}).click();
     assert.equal(await page.getByRole('button',{name:'车尾'}).getAttribute('aria-pressed'),'true');
     const rear = await canvas.screenshot();
@@ -48,23 +58,38 @@ try {
     await bucket.click();
     assert.equal(await bucket.getAttribute('aria-pressed'),'true');
     assert.ok(!treadFrame.equals(await canvas.screenshot({path:join(root,'qa',remote?'kitchen-live-bucket.png':'kitchen-local-bucket.png')})));
-    await page.getByRole('button',{name:'线框'}).click();
+    await mode('线框').click();
     assert.match(await page.locator('#mode-label').textContent(),/线框/);
     await page.getByRole('button',{name:'显示桌面'}).click();
     assert.equal(await page.getByRole('button',{name:'显示桌面'}).getAttribute('aria-pressed'),'false');
-    const pending=page.waitForEvent('download');
-    await page.getByRole('link',{name:'下载几何 GLB'}).click();
-    const download=await pending;
-    assert.equal(download.suggestedFilename(),'Kitchen-Geometry.glb');
-    const bytes=await readFile(await download.path());
-    assert.ok(bytes.equals(await readFile(join(root,'kitchen','Kitchen-Geometry.glb'))));
-    const data=JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)).toString());
-    assert.deepEqual(data.nodes.filter(n=>n.mesh!==undefined).map(n=>n.name).sort(),['Bulldozer','Tabletop']);
+    async function downloadModel(label, filename) {
+      const pending=page.waitForEvent('download');
+      await page.getByRole('link',{name:label}).click();
+      const download=await pending;
+      assert.equal(download.suggestedFilename(),filename);
+      const bytes=await readFile(await download.path());
+      assert.ok(bytes.equals(await readFile(join(root,'kitchen',filename))));
+      const data=JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)).toString());
+      assert.deepEqual(data.nodes.filter(n=>n.mesh!==undefined).map(n=>n.name).sort(),['Bulldozer','Tabletop']);
+      return data;
+    }
+    const data = await downloadModel('下载几何 GLB','Kitchen-Geometry.glb');
     assert.equal(data.images?.length||0,0);
     assert.equal(data.textures?.length||0,0);
+    const course = await downloadModel('下载彩色 GLB','Kitchen-Course.glb');
+    assert.deepEqual(course.images.map(i=>i.name),
+      ['Course palette','Surface roughness and metalness','Procedural graphite weave']);
+    assert.ok(course.images.every(i=>i.bufferView!==undefined && !i.uri));
+    const car=course.meshes.find(m=>m.name==='Bulldozer').primitives[0];
+    const pbr=course.materials[car.material].pbrMetallicRoughness;
+    assert.notEqual(pbr.baseColorTexture.index,pbr.metallicRoughnessTexture.index);
+    assert.equal(course.asset.extras.license,'https://creativecommons.org/licenses/by/4.0/');
+    assert.match(course.asset.extras.presentation,/非商业展示/);
+    const grayCar=data.meshes.find(m=>m.name==='Bulldozer').primitives[0];
+    assert.equal(course.accessors[car.indices].count,data.accessors[grayCar.indices].count);
     await page.setViewportSize({width:390,height:844});
     await page.getByRole('button',{name:'前斜'}).click();
-    await page.getByRole('button',{name:'线框'}).click();
+    await mode('彩色 PBR').click();
     await page.getByRole('button',{name:'显示桌面'}).click();
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
     await page.screenshot({path:join(root,'qa',remote?'kitchen-live-mobile.png':'kitchen-local-mobile.png'),fullPage:true});
@@ -76,6 +101,6 @@ try {
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
     await page.screenshot({path:join(root,'qa',remote?'kitchen-live-bucket-mobile.png':'kitchen-local-bucket-mobile.png')});
     assert.deepEqual(errors,[]);
-    console.log('Loaded Kitchen, checked tread and bucket close-ups, toggled wireframe and table, and downloaded texture-free GLB.');
+    console.log('Verified PBR, clay, wireframe, close-ups, tabletop, mobile layout, and both GLB downloads.');
   } finally {await browser.close();}
 } finally {await new Promise(ok=>server?server.close(ok):ok());}

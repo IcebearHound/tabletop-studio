@@ -4,7 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const $ = (query) => document.querySelector(query);
 const views = {
-  front: new THREE.Vector3(-.8, .5, .84),
+  front: new THREE.Vector3(-.72, .45, .93),
   side: new THREE.Vector3(-.74, .19, -.70),
   rear: new THREE.Vector3(.86, .48, -.72),
   tread: new THREE.Vector3(.35, .68, -.65),
@@ -18,7 +18,7 @@ async function start() {
   scene.background = new THREE.Color('#182432');
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.28;
+  renderer.toneMappingExposure = 1.02;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -29,14 +29,14 @@ async function start() {
   orbit.maxPolarAngle = Math.PI * .515;
   orbit.minDistance = .20;
   orbit.maxDistance = 5;
-  scene.add(new THREE.HemisphereLight('#f6f4ff', '#8c91a4', 2.15));
+  scene.add(new THREE.HemisphereLight('#f6f4ff', '#8c91a4', 1.5));
   function light(color, power, position) {
     const lamp = new THREE.DirectionalLight(color, power);
     lamp.position.set(...position);
     scene.add(lamp);
     return lamp;
   }
-  const key = light('#fff2d7', 3.9, [-1.15, 2.2, 1.1]);
+  const key = light('#fff3e3', 3.2, [-1.15, 2.2, 1.1]);
   key.castShadow = true;
   key.shadow.mapSize.set(1536, 1536);
   Object.assign(key.shadow.camera, { left:-1.25, right:1.25, top:1.25, bottom:-1.25, near:.45, far:4.6 });
@@ -46,16 +46,19 @@ async function start() {
   const clay = new THREE.MeshStandardMaterial({ color:'#b4afa6', roughness:.83, metalness:0 });
   const tabletop = new THREE.MeshStandardMaterial({ color:'#596575', roughness:.94, metalness:0 });
   const wire = new THREE.MeshBasicMaterial({ color:'#d5e2ed', wireframe:true, opacity:.37, transparent:true });
-  const response = await fetch('./Kitchen-Geometry.glb');
+  const response = await fetch('./Kitchen-Course.glb');
   if (!response.ok) throw new Error('GLB ' + response.status);
   const { scene: asset } = await new GLTFLoader().parseAsync(await response.arrayBuffer(), '');
   const car = asset.getObjectByName('Bulldozer');
   const table = asset.getObjectByName('Tabletop');
   if (!car?.isMesh || !table?.isMesh) throw new Error('Missing editable geometry nodes');
-  car.material = clay;
+  const modes = {
+    color: { label: '彩色 PBR', car: car.material, table: table.material },
+    clay: { label: '灰模', car: clay, table: tabletop },
+    wire: { label: '线框', car: wire, table: tabletop },
+  };
   car.castShadow = true;
   car.receiveShadow = false;
-  table.material = tabletop;
   table.receiveShadow = true;
   scene.add(asset);
   const bounds = new THREE.Box3().setFromObject(car);
@@ -73,7 +76,7 @@ async function start() {
     orbit.target.copy(close?.target ?? centre);
     const aspect = stage.clientWidth / Math.max(stage.clientHeight,1);
     const distance = close ? close.distance * Math.max(1,1.05/aspect)
-      : Math.max(box.x,box.z) * (aspect<1.3 ? 2.65 : 2.25);
+      : Math.max(box.x,box.z) * (aspect<1.3 ? 2.45 : 1.7);
     camera.position.copy(orbit.target).addScaledVector(views[name].clone().normalize(), distance);
     orbit.update();
     document.querySelectorAll('[data-view]').forEach((el)=>el.setAttribute('aria-pressed',String(el.dataset.view===current)));
@@ -91,14 +94,18 @@ async function start() {
     el.disabled = false;
     el.onclick = () => selectView(el.dataset.view);
   }
-  $('#wire').disabled = false;
-  $('#wire').onclick = (ev) => {
-    const active = car.material !== wire;
-    car.material = active ? wire : clay;
-    car.castShadow = !active;
-    ev.currentTarget.setAttribute('aria-pressed',String(active));
-    $('#mode-label').textContent = active ? '线框 · 实时预览' : '灰模 · 实时预览';
-  };
+  const modeButtons = document.querySelectorAll('[data-mode]');
+  for (const button of modeButtons) {
+    button.disabled = false;
+    button.onclick = () => {
+      const mode = modes[button.dataset.mode];
+      car.material = mode.car;
+      table.material = mode.table;
+      car.castShadow = mode.car !== wire;
+      for (const item of modeButtons) item.setAttribute('aria-pressed', String(item === button));
+      $('#mode-label').textContent = mode.label + ' · 实时预览';
+    };
+  }
   $('#table').disabled = false;
   $('#table').onclick = (ev) => {
     table.visible = !table.visible;
